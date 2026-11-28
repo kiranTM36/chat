@@ -1,16 +1,16 @@
-import { Link } from 'react-router-dom'
+import { MessageCircle } from 'lucide-react'
 
 const Home = () => (
-  //bg-[#f8fafc]
-  <main className="flex h-full items-center justify-center bg-[#f8fafc]  px-6 py-12">
-    <section className="max-w-lg text-center">
-      <div className="mx-auto mb-7 flex h-16 w-16 items-center justify-center rounded-2xl bg-violet-600 text-2xl text-white shadow-lg shadow-violet-200">✦</div>
-      <p className="mb-3 text-sm font-semibold uppercase tracking-[.18em] text-violet-600">A little more connected</p>
-      <h1 className="text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl">Good conversations start here.</h1>
-      <p className="mx-auto mt-4 max-w-md text-base leading-7 text-slate-500">Pick someone from your conversations to say hello. Your next great chat is just around the corner.</p>
-      <Link to="/chat" className="mt-8 inline-flex items-center gap-2 rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white shadow-md shadow-violet-200 transition hover:bg-violet-700">Start a conversation <span aria-hidden="true">→</span></Link>
-    </section>
-  </main>
+  <section className="flex h-full min-h-0 items-center justify-center overflow-y-auto px-5 py-10">
+    <div className="max-w-md text-center">
+      <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-100 text-violet-700">
+        <MessageCircle size={26} />
+      </div>
+      <p className="text-xs font-semibold uppercase tracking-[.16em] text-violet-600">A little more connected</p>
+      <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">Good conversations start here.</h1>
+      <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-slate-500">Choose a person from your conversations to start chatting.</p>
+    </div>
+  </section>
 )
 
 export default Home

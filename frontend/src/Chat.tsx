@@ -1,72 +1,164 @@
+
 import { Send } from 'lucide-react'
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useParams } from 'react-router-dom'
 import io from 'socket.io-client'
-import {type AppDispatch, type RootState } from './store/store'
+
+import { type AppDispatch, type RootState } from './store/store'
 import { getUser } from './store/userSlice'
+import { getMessage, addMessage } from './store/messageSlice'
 
 const socket = io('http://localhost:9000')
+
 const Chat = () => {
-
-    const {id} = useParams()
-
-    console.log(id);
-    
-
-    const myMsg = 'bg-blue-600 text-white w-fit px-2 py-1 rounded-lg rounded-br-none ml-auto'
-    const otherMsg = 'bg-gray-300 text-black w-fit px-2 py-1 rounded-lg rounded-bl-none'
-
-    const [chat, setChat] = useState('')
-
-    const handleChat = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setChat(e.target.value)
-    }
-
-    const emitChat = () => {
-        socket.emit('chat', chat)
-        setChat('')
-    }
+    const { id } = useParams()
 
     const dispatch = useDispatch<AppDispatch>()
-    const {singleUser} = useSelector((state:RootState) => state.user)
-    
+
+    const { user, singleUser } = useSelector(
+        (state: RootState) => state.user
+    )
+
+    const { chat } = useSelector(
+        (state: RootState) => state.message
+    )
+
+    const contactId = Number(id)
+
+    const [message, setMessage] = useState('')
+
+    // Register online user
     useEffect(() => {
-    if(id){
-         dispatch(getUser(Number(id)))
-    }
+        if (user?.id) {
+            socket.emit('user_connected', user.id)
+        }
+    }, [user?.id])
+
+    // Load user and previous messages
+    useEffect(() => {
+        if (id && user?.id) {
+            dispatch(getUser(contactId))
+            dispatch(getMessage(user.id, contactId))
+        }
+    }, [dispatch, id, user?.id])
+
+    // Receive messages
+    useEffect(() => {
+
+        const receiveMessage = (data: any) => {
+
+            if (
+                data.senderId === contactId ||
+                data.receiverId === contactId
+            ) {
+                dispatch(addMessage(data))
+            }
+        }
+
+        socket.on('receive_msg', receiveMessage)
+        socket.on('message_sent', receiveMessage)
+
+        return () => {
+            socket.off('receive_msg', receiveMessage)
+            socket.off('message_sent', receiveMessage)
+        }
+
+    }, [contactId, dispatch])
+
+    // Clear input when changing conversation
+    useEffect(() => {
+        setMessage('')
     }, [id])
 
-    console.log(singleUser);
-    
+    // Send message
+    const sendMessage = () => {
+
+        if (!message.trim() || !user?.id || !id) {
+            return
+        }
+
+        socket.emit('private_msg', {
+            senderId: user.id,
+            receiverId: contactId,
+            msg: message.trim()
+        })
+
+        setMessage('')
+    }
 
     return (
-        <div className='h-full'>
+        <section className="flex h-full min-h-0 flex-col bg-slate-50">
 
-            <div className='h-[10vh] w-full'>
-                {singleUser?.name || "hello"}
-            </div>
+            {/* Header */}
+            <header className="flex h-16 shrink-0 items-center gap-3 border-b border-slate-200 bg-white px-4 sm:px-6">
 
-            <div className=' bg-white h-[80vh] px-5 py-5 flex flex-col justify-start'>
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-violet-100 font-semibold text-violet-700">
+                    {singleUser?.name?.slice(0, 1).toUpperCase() || '?'}
+                </span>
 
-                <div className='h-[70vh]'>
-                    <div className={myMsg}>Hello</div>
-                    <div className={otherMsg}>Hello</div>
+                <div>
+                    <h1 className="text-sm font-semibold text-slate-900">
+                        {singleUser?.name || 'Conversation'}
+                    </h1>
+
+                    <p className="text-xs text-slate-500">
+                        Your messages
+                    </p>
                 </div>
 
-                <div className='flex w-full h-[10vh] gap-1 justify-center items-center'>
-                    <input
-                    onKeyDown={(e) => e.key === 'Enter' && emitChat()}
-                    onChange={handleChat} value={chat}
-                    className='px-2 py-1 h-full shadow-md border w-[40vw] outline-none border-gray-100 rounded-md'
+            </header>
+
+            {/* Messages */}
+            <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 sm:p-6">
+
+                {chat.map((item: any) => (
+
+                    <div
+                        key={item.mId}
+                        className={`w-fit max-w-[85%] rounded-2xl px-4 py-2.5 text-sm ${
+                            item.senderId === user?.id
+                                ? 'ml-auto rounded-br-sm bg-violet-600 text-white'
+                                : 'rounded-bl-sm border border-slate-200 bg-white text-slate-700'
+                        }`}
+                    >
+                        {item.content}
+                    </div>
+
+                ))}
+
+            </div>
+
+            {/* Message Input */}
+            <form
+                className="flex shrink-0 gap-2 border-t border-slate-200 bg-white p-3 sm:p-4"
+                onSubmit={(event) => {
+                    event.preventDefault()
+                    sendMessage()
+                }}
+            >
+
+                <input
+                    value={message}
+                    onChange={(event) => setMessage(event.target.value)}
+                    aria-label="Write a message"
+                    placeholder="Write a message..."
+                    className="h-11 min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm outline-none transition focus:border-violet-400 focus:bg-white focus:ring-2 focus:ring-violet-100"
                 />
-                <button className='bg-blue-500 h-full flex justify-center items-center w-[5vw] shadow text-white px-2 py-1 rounded-md'>send<Send /> </button>
-                </div>
 
-            </div>
+                <button
+                    type="submit"
+                    aria-label="Send message"
+                    className="flex h-11 items-center justify-center gap-2 rounded-xl bg-violet-600 px-4 text-sm font-medium text-white transition hover:bg-violet-700"
+                >
+                    <span className="hidden sm:inline">Send</span>
+                    <Send size={17} />
+                </button>
 
-        </div>
-            )
+            </form>
+
+        </section>
+    )
 }
 
-            export default Chat
+export default Chat

@@ -12,12 +12,14 @@ const palette = [
 
 const Sidenav = () => {
   const dispatch = useDispatch<AppDispatch>()
-  const { users } = useSelector((state: RootState) => state.user)
+  const { users , user } = useSelector((state: RootState) => state.user)
+  console.log(users);
+  
 
-  useEffect(() => { dispatch(getAllUser()) }, [dispatch])
+  useEffect(() => { dispatch(getAllUser(Number(user.id))) }, [dispatch])
 
   return (
-    <div className="flex shadow h-full flex-col px-4 pb-4 pt-3 sm:px-5">
+    <aside className="flex min-h-0 flex-col border-b border-slate-200 bg-white px-4 pb-3 pt-3 md:border-b-0 md:border-r sm:px-5">
       <div className="mb-5 flex items-center justify-between">
         <div>
           <h2 className="text-lg font-semibold tracking-tight text-slate-900">Messages</h2>
@@ -30,7 +32,7 @@ const Sidenav = () => {
         <input aria-label="Search conversations" placeholder="Search conversations" className="w-full bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400" onChange={(event) => { document.querySelectorAll<HTMLElement>('[data-contact]').forEach((contact) => { contact.hidden = !contact.dataset.contact?.includes(event.target.value.toLowerCase()) }) }} />
       </label>
       <p className="mb-2.5 px-1 text-[11px] font-semibold uppercase tracking-[.14em] text-slate-400">All conversations</p>
-      <nav aria-label="Conversations" className="flex flex-col gap-1 overflow-y-auto">
+      <nav aria-label="Conversations" className="flex min-h-0 flex-col gap-1 overflow-y-auto">
         {users.map((user, index) => (
           <NavLink key={user.id} to={`/chat/${user.id}`} data-contact={user.name.toLowerCase()} className={({ isActive }) => `group flex min-w-0 items-center gap-3 rounded-xl px-3 py-3 transition ${isActive ? 'bg-violet-50 ring-1 ring-violet-100' : 'hover:bg-slate-50'}`}>
             <span className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${palette[index % palette.length]}`}>
@@ -45,7 +47,7 @@ const Sidenav = () => {
         ))}
         {users.length === 0 && <p className="px-2 py-5 text-center text-sm leading-6 text-slate-500">No conversations yet. Check back when your friends join.</p>}
       </nav>
-    </div>
+    </aside>
   )
 }
 

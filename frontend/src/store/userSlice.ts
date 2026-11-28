@@ -52,11 +52,11 @@ const userSlice = createSlice({
 export const { setToken , setUser , setUsers , setSingleUser } = userSlice.actions
 export default userSlice.reducer
 
-export function getAllUser(){
+export function getAllUser(id : number){
     return async function getAllUser(dispatch:AppDispatch) {
         
         try {
-            const response = await axios.get(`${config}/user`)
+            const response = await axios.get(`${config}/user/all/${id}`)
 
             dispatch(setUsers(response.data.data));
         } catch (error) {
@@ -73,8 +73,6 @@ export function getUser(id : Number){
             const response = await axios.get(`http://localhost:9000/user/${id}`)
 
             dispatch(setSingleUser(response.data.data));
-            console.log(response.data.data);
-            
             
         } catch (error) {
             console.error(error);
@@ -90,14 +88,9 @@ export function LoginAction(data : loginData ){
                 withCredentials : true
             })
 
-            if(response.status === 201){
-                dispatch(setToken(response.data.token))
-                return true
-            }
-            console.log(true);
-            
-            return true
-            
+            localStorage.setItem('chatState' , JSON.stringify(response.data.data))
+            dispatch(setUser(JSON.parse(localStorage.getItem('chatState') || 'null')))
+            dispatch(setToken(response.data.token))
         } catch (error) {
             console.error(error);
             return false

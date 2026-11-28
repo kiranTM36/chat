@@ -3,17 +3,15 @@ import Navbar from './components/Navbar'
 import Sidenav from './components/Sidenav'
 
 const Layout = () => (
-    <div className="bg-[#f8fafc] text-slate-900">
-        <div>
-            <Navbar />
-        </div>
-        <div className="grid h-[90vh] mt-[10vh] grid-cols-[20%_80%]">
-            <aside className="border-b border-slate-100 bg-white">
-                <Sidenav />
-            </aside>
-            <div className="min-w-0"><Outlet /></div>
-        </div>
+  <div className="flex h-dvh min-h-0 flex-col overflow-hidden bg-slate-50 text-slate-900">
+    <Navbar />
+    <div className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[280px_minmax(0,1fr)]">
+      <Sidenav />
+      <main className="min-h-0 min-w-0 overflow-hidden">
+        <Outlet />
+      </main>
     </div>
+  </div>
 )
 
 export default Layout

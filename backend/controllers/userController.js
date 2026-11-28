@@ -109,13 +109,18 @@ const login = async(req , res) => {
             expiresIn : "30d"
         })
 
+        res.cookie('chatToken' , token , {
+            maxAge : 1000 * 60 * 60 * 24 * 30,
+            httpOnly : true
+        })
+
         return res.status(200).json({
             message : "user Login Successfully",
             success : true,
             data : {
                 id :existingUser.id,
                 email : existingUser.email,
-                username : existingUser.name
+                name : existingUser.name
             },
             token : token
         })
@@ -132,7 +137,14 @@ const login = async(req , res) => {
 
 const getAllUser = async (req , res) => {
     try {
-        const response = await prisma.user.findMany()
+        const myId = req.params.id
+        const response = await prisma.user.findMany({
+            where : {
+                id :{
+                    not : Number(myId)
+                }
+            }
+        })
 
         if(response.length === 0){
             return res.status(404).json({

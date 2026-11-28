@@ -4,6 +4,7 @@ import { type AppDispatch } from '../store/store'
 import { LoginAction } from '../store/userSlice'
 import Popup from '../popOver/Popup'
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 interface loginData{
   name : string
@@ -12,11 +13,11 @@ interface loginData{
 }
 
 const Login = () => {
-  const loginSuccess = 'Login Successful'
   const loginUnSuccess = 'Login unsuccessful'
+  const navigate = useNavigate()
 
   const [popup , showPopup] = useState({
-    show : false,
+    show : true,
     message : ''
   })
   const dispatch = useDispatch<AppDispatch>()
@@ -24,7 +25,7 @@ const Login = () => {
   const handleLogin = async(data : loginData ) => {
     const success = await dispatch(LoginAction(data))
     if(success){
-      
+      navigate('/')
     }else{
       showPopup({
         show : true,
